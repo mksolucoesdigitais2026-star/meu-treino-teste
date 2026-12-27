@@ -108,12 +108,20 @@ const E={
  stepup:{n:'Subida no banco',d:'Apoie o pé inteiro no banco e suba empurrando com o calcanhar. Desça devagar. Troque de perna.',r:'3 × 10 cada',m:'quad glut'},
  lateral:{n:'Prancha lateral',d:'Antebraço no chão, corpo em linha reta. Se ficar difícil, apoie os joelhos. Faça dos dois lados.',r:'3 × 20 s cada',m:'abdo'},
  mergulho:{n:'Tríceps no banco',d:'Mãos na beira do banco, quadril perto dele. Dobre os cotovelos para trás e suba. Joelhos dobrados fica mais fácil.',r:'3 × 10',m:'tric ombr'},
+ panturrilha:{n:'Panturrilha em pé',d:'Ponta dos pés num degrau, segure em algo firme. Suba nas pontas, segure 1 segundo e desça devagar.',r:'3 × 15',m:'pant'},
+ agachamento:{n:'Agachamento livre',d:'Barra apoiada nas costas, pés na largura dos ombros. Desça com as costas retas e suba. Comece só com a barra.',r:'3 × 12',m:'quad glut'},
+ stiff:{n:'Stiff',d:'Barra à frente das coxas, joelhos quase retos. Leve o quadril para trás com a coluna reta e volte. Comece leve e pare se doer a lombar.',r:'3 × 12',m:'post glut lomb'},
+ adutora:{n:'Cadeira adutora',d:'(Vista de frente) Sentada, feche as pernas contra o apoio e abra devagar.',r:'3 × 15',m:'adut'},
+ crucifixo:{n:'Crucifixo com halteres',d:'Deitada no banco, cotovelos um pouco dobrados. Abra os braços até a linha do peito e feche.',r:'3 × 12',m:'peit'},
+ elevacao:{n:'Elevação lateral',d:'Em pé, suba os halteres pelos lados até a altura dos ombros e desça devagar.',r:'3 × 12',m:'ombr'},
+ aquecimento:{n:'Polichinelo',d:'Pule abrindo pernas e braços e volte. Se preferir sem impacto, faça um passo para cada lado.',r:'3 a 5 minutos',m:'quad ombr'},
+ alongamento:{n:'Alongamento das pernas',d:'Sentada, pernas esticadas. Leve as mãos em direção aos pés sem forçar e respire. Não balance.',r:'30 segundos',m:'post lomb'},
  bicicleta:{n:'Abdominal bicicleta',d:'Leve o cotovelo em direção ao joelho contrário, alternando, sem puxar o pescoço.',r:'3 × 20',m:'abdo'}
 };
-const CASA=['levantar','flexaoparede','ponte','mochila','garrafas','pranchaj'];
-const ACAD={A:['legpress','extensora','coice','supino','remadabaixa','triceps','martelo','infra','prancha'],
- B:['smith','flexora','stepup','puxada','ombro','biceps','frances','abdominal','lateral'],
- C:['pelvica','afundo','abdutora','inclinado','remadamaq','mergulho','biceps','bicicleta','prancha']};
+const CASA=['levantar','flexaoparede','ponte','mochila','garrafas','panturrilha','pranchaj'];
+const ACAD={A:['legpress','extensora','adutora','panturrilha','coice','supino','remadabaixa','triceps','martelo','infra','prancha'],
+ B:['smith','agachamento','flexora','stepup','crucifixo','puxada','ombro','biceps','frances','abdominal','lateral'],
+ C:['pelvica','stiff','afundo','abdutora','elevacao','inclinado','remadamaq','mergulho','biceps','bicicleta','prancha']};
 /* nome usado na academia para os exercícios de casa */
 const NOME={levantar:'Agachamento na cadeira',flexaoparede:'Flexão de braço',ponte:'Elevação pélvica',mochila:'Remada curvada',garrafas:'Desenvolvimento de ombros',pranchaj:'Prancha isométrica'};
 const SERVE={
@@ -127,10 +135,12 @@ const SERVE={
  frances:'firmar a parte de trás do braço (o tchauzinho)',abdominal:'fortalecer a barriga',lateral:'fortalecer as laterais da barriga, na cintura',
  pelvica:'firmar e aumentar a força do bumbum',afundo:'fortalecer as pernas, o bumbum e o equilíbrio',abdutora:'firmar a lateral do bumbum',
  inclinado:'firmar a parte de cima do peito e os ombros',remadamaq:'fortalecer as costas e melhorar a postura',mergulho:'firmar a parte de trás do braço',
- bicicleta:'fortalecer a barriga e as laterais'};
+ bicicleta:'fortalecer a barriga e as laterais',
+ panturrilha:'firmar a panturrilha e ajudar na circulação',agachamento:'fortalecer as pernas e firmar o bumbum',stiff:'firmar a parte de trás da coxa e o bumbum',
+ adutora:'firmar a parte de dentro da coxa',crucifixo:'firmar e desenhar o peito',elevacao:'desenhar os ombros',aquecimento:'esquentar o corpo antes do treino',alongamento:'relaxar os músculos depois do treino'};
 const UNICA=['prancha','pranchaj','lateral'];
 const SEMCARGA=['prancha','abdominal','infra','lateral','mergulho','bicicleta'];
-const FOCOS={perna:['🦵 Pernas','quad post'],bumbum:['🍑 Bumbum','glut abdu'],barriga:['🔥 Barriga','abdo lomb'],braco:['💪 Braços','bice tric'],peito:['🏋️ Peito','peit'],costas:['🪽 Costas','dors trap'],ombro:['🔺 Ombros','ombr']};
+const FOCOS={perna:['🦵 Pernas','quad post adut pant'],bumbum:['🍑 Bumbum','glut abdu'],barriga:['🔥 Barriga','abdo lomb'],braco:['💪 Braços','bice tric'],peito:['🏋️ Peito','peit'],costas:['🪽 Costas','dors trap'],ombro:['🔺 Ombros','ombr']};
 const P=()=>D.perfil||{};
 const img=id=>`img/${P().sexo==='h'?'h/':''}${id}.jpg`;
 const musculosFoco=()=>(P().foco||[]).flatMap(k=>FOCOS[k][1].split(' '));
@@ -146,7 +156,7 @@ const metaProt=()=>Math.round(Math.min(P().meta,pesoAtual())*1.6/5)*5;
 const M={peit:['Peito',[[195,255,34,26],[262,255,34,26]]],ombr:['Ombros',[[160,228,24,30],[298,228,24,30],[586,228,24,30],[722,228,24,30]]],
  bice:['Bíceps',[[139,305,19,42],[317,305,19,42]]],tric:['Tríceps',[[562,300,20,44],[746,300,20,44]]],abdo:['Abdômen',[[229,362,42,50]]],
  quad:['Coxas',[[182,570,32,72],[282,570,32,72]]],abdu:['Lateral do quadril',[[156,478,22,50],[305,478,22,50]]],trap:['Costas (alto)',[[654,222,58,42]]],
- dors:['Costas',[[618,296,30,56],[692,296,30,56]]],lomb:['Lombar',[[654,362,42,30]]],glut:['Bumbum',[[622,458,36,44],[688,458,36,44]]],post:['Posterior da coxa',[[620,578,28,66],[692,578,28,66]]]};
+ dors:['Costas',[[618,296,30,56],[692,296,30,56]]],pant:['Panturrilha',[[618,715,22,48],[696,715,22,48]]],adut:['Parte interna da coxa',[[208,545,14,55],[256,545,14,55]]],lomb:['Lombar',[[654,362,42,30]]],glut:['Bumbum',[[622,458,36,44],[688,458,36,44]]],post:['Posterior da coxa',[[620,578,28,66],[692,578,28,66]]]};
 function corpo(forca){
  const g=Object.entries(forca).flatMap(([k,f])=>M[k][1].map(([x,y,rx,ry])=>`<ellipse cx="${x}" cy="${y}" rx="${rx*1.35}" ry="${ry*1.25}" fill="url(#brilho)" opacity="${f}"/>`)).join('');
  return `<div class="corpo"><img src="${img('corpo')}" alt="Corpo de frente e de costas"><svg viewBox="0 0 900 900"><defs><radialGradient id="brilho"><stop offset="0" stop-color="#ff7a2e"/><stop offset=".45" stop-color="#ff3d3d"/><stop offset="1" stop-color="#ff2d55" stop-opacity="0"/></radialGradient></defs>${g}</svg></div>`;
@@ -188,6 +198,7 @@ function forcaSemana(){
 }
 const legenda=f=>Object.keys(f).map(k=>`<span class="tag">${M[k][0]}</span>`).join('')||'<small>Marque um exercício e o músculo acende.</small>';
 const figura=id=>UNICA.includes(id)?`<div class="fig unica"><img src="${img(id)}" alt="${E[id].n}" loading="lazy"></div>`:`<div class="fig"><i style="background-image:url(${img(id)})"></i><i class="fim" style="background-image:url(${img(id)})"></i><span class="q1">Começo</span><span class="q2">Fim</span></div>`;
+const extra=(id,t)=>`<div class="card"><h2>${t}</h2><h2>${E[id].n} <small>· ${E[id].r}</small></h2>${figura(id)}<p>${E[id].d}</p></div>`;
 function nota(h){
  const feito=h.feito||{},x=h.ex||{};
  return Math.round(Math.min(1,(h.agua||0)/metaAgua())*25+Math.min(1,(h.prot||0)/metaProt())*25+Math.min(1,(h.sono||0)/7)*10+(feito.whey?10:0)+(feito.creatina?10:0)+(h.peso?10:0)+(feito.caminhada||Object.values(x).some(Boolean)?10:0));
@@ -279,7 +290,9 @@ const telas={
   const tipo=D.academia?letra:'Casa',lista=porFoco(D.academia?ACAD[letra]:CASA),ns=nSeries();
   const marcados=()=>{const n={};lista.filter(i=>h.ex[i]).forEach(i=>E[i].m.split(' ').forEach(m=>n[m]=1));return n};
   $('#tela').innerHTML=`<div class="row" style="margin-bottom:12px"><button class="${D.academia?'sec':''}" id="casa">🏠 Em casa</button><button class="${D.academia?'':'sec'}" id="acad">🏋️ Academia</button></div><div id="acende">${corpo(marcados())}<div>${legenda(marcados())}</div></div><br><div class="card">${D.academia?`<h2>🏋️ Academia: treino ${letra}</h2><div class="row">${['A','B','C'].map(x=>`<button class="${x===letra?'':'sec'}" data-l="${x}">${x}</button>`).join('')}</div><small>${ns} séries de 10 a 12. Depois, 15 a 20 min de esteira.</small>`:`<h2>🏠 Treino em casa</h2><small>${ns} séries, descansando ${descanso()} segundos. Dias: ${textoDias()}. Mude em Lembretes.</small>`}<label>Quantas séries você vai fazer? <b style="color:#ffc94d">Sugerido: 3</b></label><input type="number" inputmode="numeric" min="1" max="20" id="nser" value="${ns}"><label>Pausa de descanso, em segundos <b style="color:#ffc94d">Sugerido: 60</b></label><input type="number" inputmode="numeric" min="10" max="600" id="ndesc" value="${descanso()}"><small>Já vem no sugerido, para quem está começando. Se quiser, digite outro número. A pausa começa sozinha quando você marca uma série.</small>${ns!==3||descanso()!==60?'<button class="sec" id="sug">Voltar ao sugerido</button>':''}</div>
+  ${extra('aquecimento','🔥 Antes: aquecimento')}
   ${lista.map(id=>`<div class="card ex">${ehFoco(id)?'<span class="tag" style="margin:0 0 8px">⭐ Seu foco</span>':''}<h2>${E[id].n} <small>· ${E[id].r.replace(/^3 ×/,ns+' ×')}</small> <span style="color:#ff8a3d;font-size:14px;font-weight:600">— serve para ${SERVE[id]}.</span></h2>${NOME[id]?`<span class="tag" style="margin:0 0 10px">Nome do exercício: ${NOME[id]}</span>`:''}${figura(id)}<p><b style="color:#ffc94d">✨ Músculos que trabalham:</b> ${E[id].m.split(' ').map(m=>M[m][0]).join(', ')}.</p><p>${E[id].d}</p>${D.academia&&!SEMCARGA.includes(id)?`<label>Carga usada (kg)</label><input inputmode="decimal" data-c="${id}" value="${D.cargas[id]?fmt(D.cargas[id]):''}">`:''}<div class="series" style="flex-wrap:wrap">${Array.from({length:ns},(_,i)=>i+1).map(v=>`<button class="${(h.series?.[id]||(h.ex[id]?ns:0))>=v?'':'sec'}" data-e="${id}" data-v="${v}">Série ${v}</button>`).join('')}</div></div>`).join('')}
+  ${extra('alongamento','🧘 Depois: alongamento')}
   <div class="card"><h2>⏱️ Cronômetro</h2><div class="big" id="crono">–</div><div class="row"><button class="sec" data-t2="20">Prancha 20 s</button><button class="sec" data-t2="30">30 s</button><button class="sec" data-t2="${descanso()}">Descanso ${descanso()} s</button></div></div>
   <div class="card"><small>⚠️ Pare se sentir tontura, dor no peito ou falta de ar. Coma algo com proteína até 2 horas antes ou depois do treino.</small></div>
   <div class="card"><h2>Como foi o treino?</h2><div class="row"><button class="sec" data-s="Fácil">Fácil</button><button class="sec" data-s="Na medida">Na medida</button><button class="sec" data-s="Pesado">Pesado</button></div></div>`;
