@@ -74,7 +74,7 @@ const chaveDia=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padS
 const br=k=>k.split('-').reverse().slice(0,2).join('/');
 const hoje=()=>D.dias[chaveDia()]||(D.dias[chaveDia()]={agua:0,feito:{}});
 const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n)&&n>0?n:null};
-const fmt=n=>n==null?'–':n.toLocaleString('pt-BR',{maximumFractionDigits:1});
+const fmt=n=>n==null?'–':n.toLocaleString('pt-BR',{maximumFractionDigits:2});
 const serie=c=>Object.keys(D.dias).sort().filter(k=>D.dias[k][c]).map(k=>[k,D.dias[k][c]]);
 
 const E={
@@ -164,7 +164,7 @@ function ajustarAgua(){
 // relatório do fim da aba Evolução: do primeiro dia até a última anotação
 function relatorio(){
  const P0=D.perfil,pesos=serie('peso'),ini=P0.data||pesos[0]?.[0]||chaveDia(),ult=pesos[pesos.length-1],atual=ult?ult[1]:P0.inicial;
- const dif=Math.round((atual-P0.inicial)*10)/10;
+ const dif=Math.round((atual-P0.inicial)*100)/100;
  const linhas=[`📅 Em <b>${br(ini)}</b> você começou pesando <b>${fmt(P0.inicial)} kg</b>.`,
   `⚖️ ${ult?'Em <b>'+br(ult[0])+'</b> você estava com':'Hoje você está com'} <b>${fmt(atual)} kg</b>.`,
   dif<0?`🎉 Você já <b>perdeu ${fmt(-dif)} kg</b>.`:dif>0?`📈 Você <b>ganhou ${fmt(dif)} kg</b>.`:'➖ Seu peso ainda não mudou.'];
@@ -175,7 +175,7 @@ function relatorio(){
   else{const a=m[0],b=m[m.length-1],d=Math.round((b[1]-a[1])*10)/10;
    linhas.push(`📏 ${nome}: de ${fmt(a[1])} para <b>${fmt(b[1])} cm</b> (${d?(d<0?'diminuiu ':'aumentou ')+fmt(Math.abs(d))+' cm':'igual'}).`)}
  }
- const falta=Math.round(Math.abs(atual-P0.meta)*10)/10;
+ const falta=Math.round(Math.abs(atual-P0.meta)*100)/100;
  linhas.push(`🏆 Treinos feitos: <b>${D.treinos.length}</b>.`,falta?`🎯 Faltam <b>${fmt(falta)} kg</b> para a sua meta de ${fmt(P0.meta)} kg.`:'🎯 Você chegou na sua meta!');
  return `<div class="card"><h2>📋 Meu relatório</h2>${linhas.map(l=>`<p>${l}</p>`).join('')}</div>`;
 }
