@@ -294,11 +294,13 @@ const telas={
  lembretes(){
   const H=D.horas;
   const campo=(k,t,v)=>`<label>${t}</label><input type="time" data-h="${k}" value="${v}">`;
-  $('#tela').innerHTML=`<div class="card"><h2>🔔 Lembretes</h2><small>Ajuste os horários, toque no botão e abra o arquivo com a agenda do celular. Ela avisa mesmo com o app fechado.</small>
+  $('#tela').innerHTML=`<div class="card"><h2>📲 Notificações no celular</h2><small>Toque no botão e em <b>Permitir</b>. O aviso chega mesmo com o app fechado.</small><button id="push">Ativar notificações</button><small id="pushmsg"></small></div>
+  <div class="card"><h2>🔔 Lembretes</h2><small>Ajuste os horários, toque no botão e abra o arquivo com a agenda do celular. Ela avisa mesmo com o app fechado.</small>
   ${campo('peso','Pesar e medir a cintura',H.peso)}${campo('whey','Whey',H.whey)}${campo('creatina','Creatina',H.creatina)}${campo('treino','Treino (seg, qua, sex)',H.treino)}
   ${H.agua.map((v,i)=>campo('agua'+i,'Água '+(i+1),v)).join('')}<button id="ics">Colocar na agenda do celular</button></div>
   <div class="card"><h2>💾 Cópia de segurança</h2><button class="sec" id="exp">Baixar meus dados</button><label>Restaurar de um arquivo</label><input type="file" id="imp" accept=".json"></div>`;
-  document.querySelectorAll('[data-h]').forEach(el=>el.onchange=()=>{const k=el.dataset.h;if(!el.value)return;if(k.startsWith('agua'))H.agua[+k.slice(4)]=el.value;else H[k]=el.value;salvar()});
+  document.querySelectorAll('[data-h]').forEach(el=>el.onchange=()=>{const k=el.dataset.h;if(!el.value)return;if(k.startsWith('agua'))H.agua[+k.slice(4)]=el.value;else H[k]=el.value;salvar();enviarHorarios()});
+  $('#push').onclick=ativarAvisos;
   $('#ics').onclick=()=>baixar('lembretes-meu-treino.ics',agenda(),'text/calendar');
   $('#exp').onclick=()=>baixar('meu-treino-dados.json',JSON.stringify(D),'application/json');
   $('#imp').onchange=e=>e.target.files[0]?.text().then(t=>{try{const n=JSON.parse(t);if(!n.perfil||!n.dias)throw 0;D=n;salvar();ir('hoje')}catch{alert('Arquivo inválido.')}});
@@ -315,6 +317,29 @@ function cronometro(seg){
  clearInterval(relogio);const fim=Date.now()+seg*1000;
  const passo=()=>{const el=$('#crono');if(!el)return clearInterval(relogio);const r=Math.ceil((fim-Date.now())/1000);if(r>0)el.textContent=r+' s';else{el.textContent='Acabou! ✅';clearInterval(relogio);navigator.vibrate?.(600)}};
  passo();relogio=setInterval(passo,250);
+}
+const AVISOS='https://meu-treino-avisos.mksolucoesdigitais2026.workers.dev';
+async function enviarHorarios(teste){
+ if(!('PushManager'in window)||Notification.permission!=='granted')return false;
+ const reg=await navigator.serviceWorker.ready;
+ let s=await reg.pushManager.getSubscription();
+ if(!s){
+  if(!teste)return false;
+  const {publica}=await (await fetch(AVISOS)).json();
+  const chave=Uint8Array.from(atob(publica.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+  s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:chave});
+ }
+ const r=await (await fetch(AVISOS+'/inscrever',{method:'POST',body:JSON.stringify({endpoint:s.endpoint,horas:D.horas,teste:!!teste})})).json();
+ return !!r.ok;
+}
+async function ativarAvisos(){
+ const diz=t=>{const m=$('#pushmsg');if(m)m.textContent=t};
+ if(!('PushManager'in window))return diz('Este navegador não aceita notificações. Abra o app pelo Chrome.');
+ diz('Ativando…');
+ try{
+  if(await Notification.requestPermission()!=='granted')return diz('A permissão ficou bloqueada. Libere as notificações nas configurações do celular.');
+  diz(await enviarHorarios(true)?'✅ Ativado. Uma notificação de teste deve chegar agora.':'Não consegui ativar. Tente de novo.');
+ }catch(e){diz('Não consegui ativar neste aparelho ('+e.name+').')}
 }
 function agenda(){
  const H=D.horas,k=chaveDia().replaceAll('-','');
@@ -339,7 +364,7 @@ function ir(t,manter){
 }
 D.perfil?ir('hoje'):inicio();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&D.perfil&&aba==='hoje')ir('hoje',true)});
-if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js'),enviarHorarios().catch(()=>{});
 </script>
 </body>
 </html>
