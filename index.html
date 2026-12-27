@@ -161,6 +161,24 @@ function ajustarAgua(){
  if(l.join()===D.horas.agua.join())return;
  D.horas.agua=l;salvar();enviarHorarios().catch(()=>{});
 }
+// relatório do fim da aba Evolução: do primeiro dia até a última anotação
+function relatorio(){
+ const P0=D.perfil,pesos=serie('peso'),ini=P0.data||pesos[0]?.[0]||chaveDia(),ult=pesos[pesos.length-1],atual=ult?ult[1]:P0.inicial;
+ const dif=Math.round((atual-P0.inicial)*10)/10;
+ const linhas=[`📅 Em <b>${br(ini)}</b> você começou pesando <b>${fmt(P0.inicial)} kg</b>.`,
+  `⚖️ ${ult?'Em <b>'+br(ult[0])+'</b> você estava com':'Hoje você está com'} <b>${fmt(atual)} kg</b>.`,
+  dif<0?`🎉 Você já <b>perdeu ${fmt(-dif)} kg</b>.`:dif>0?`📈 Você <b>ganhou ${fmt(dif)} kg</b>.`:'➖ Seu peso ainda não mudou.'];
+ for(const [c,nome] of [['cintura','Cintura'],['quadril','Quadril']]){
+  const m=serie(c);
+  if(!m.length)linhas.push(`📏 ${nome}: ainda sem medida.`);
+  else if(m.length<2)linhas.push(`📏 ${nome}: ${fmt(m[0][1])} cm em ${br(m[0][0])}. Meça de novo em outro dia para comparar.`);
+  else{const a=m[0],b=m[m.length-1],d=Math.round((b[1]-a[1])*10)/10;
+   linhas.push(`📏 ${nome}: de ${fmt(a[1])} para <b>${fmt(b[1])} cm</b> (${d?(d<0?'diminuiu ':'aumentou ')+fmt(Math.abs(d))+' cm':'igual'}).`)}
+ }
+ const falta=Math.round(Math.abs(atual-P0.meta)*10)/10;
+ linhas.push(`🏆 Treinos feitos: <b>${D.treinos.length}</b>.`,falta?`🎯 Faltam <b>${fmt(falta)} kg</b> para a sua meta de ${fmt(P0.meta)} kg.`:'🎯 Você chegou na sua meta!');
+ return `<div class="card"><h2>📋 Meu relatório</h2>${linhas.map(l=>`<p>${l}</p>`).join('')}</div>`;
+}
 const inicioSemana=()=>{const d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7);return chaveDia(d)};
 /* músculos treinados na semana: quanto mais vezes, mais forte */
 function forcaSemana(){
@@ -215,7 +233,7 @@ function inicio(){
   if(!alt||alt<120||alt>230||!p||!m)return alert('Confira a altura (em cm) e os pesos.');
   if(!foco.size)return alert('Escolha pelo menos uma parte do corpo.');
   if(m/(alt/100)**2<18.5)return alert('Esse peso fica abaixo do saudável para a sua altura. Escolha pelo menos '+fmt(Math.ceil(18.5*(alt/100)**2))+' kg.');
-  D.perfil={sexo,altura:Math.round(alt),inicial:antes.inicial||p,meta:m,foco:[...foco]};
+  D.perfil={sexo,altura:Math.round(alt),inicial:antes.inicial||p,data:antes.data||chaveDia(),meta:m,foco:[...foco]};
   hoje().peso=p;salvar();ir('hoje');
  };
 }
@@ -298,7 +316,7 @@ const telas={
   $('#tela').innerHTML=`${painel()}<div class="card"><h2>⚖️ Peso</h2>${g}<small>O peso oscila de um dia para o outro. Olhe a tendência.</small></div>
   <div class="card"><h2>📅 ${new Date().toLocaleDateString('pt-BR',{month:'long'})}</h2>${calendario()}</div>
   <div class="card"><h2>📏 Cintura</h2>${c.slice(-8).reverse().map(x=>`<div class="check">${br(x[0])}: ${fmt(x[1])} cm</div>`).join('')||'<small>Ainda sem medidas.</small>'}</div>
-  <div class="card"><h2>🏆 Treinos (${D.treinos.length})</h2>${D.treinos.slice(-10).reverse().map(t=>`<div class="check">${br(t.dia)} · ${t.tipo==='Casa'?'Casa':'Treino '+t.tipo} · ${t.feitos}/${t.total} · ${t.sentiu}</div>`).join('')||'<small>Seu primeiro treino vai aparecer aqui.</small>'}<button id="copiar">Copiar resumo para o personal</button></div>`;
+  <div class="card"><h2>🏆 Treinos (${D.treinos.length})</h2>${D.treinos.slice(-10).reverse().map(t=>`<div class="check">${br(t.dia)} · ${t.tipo==='Casa'?'Casa':'Treino '+t.tipo} · ${t.feitos}/${t.total} · ${t.sentiu}</div>`).join('')||'<small>Seu primeiro treino vai aparecer aqui.</small>'}<button id="copiar">Copiar resumo para o personal</button></div>${relatorio()}`;
   $('#copiar').onclick=()=>{
    const dias=Object.keys(D.dias).sort().slice(-7);
    const txt='Resumo dos últimos dias\n'+dias.map(k=>{const d=D.dias[k];return `${br(k)}: peso ${fmt(d.peso)}, cintura ${fmt(d.cintura)}, água ${fmt((d.agua||0)*0.5)} L, sono ${fmt(d.sono)} h, passos ${fmt(d.passos)}, bpm ${fmt(d.bpm)}, ${fmt(d.kcal)} kcal, ${fmt(d.ativo)} min ativos, ${Object.keys(d.feito||{}).filter(x=>d.feito[x]).join(', ')||'sem marcações'}`}).join('\n')+'\nTreinos:\n'+D.treinos.slice(-6).map(t=>`${br(t.dia)} ${t.tipo} ${t.feitos}/${t.total} ${t.sentiu}`).join('\n');
